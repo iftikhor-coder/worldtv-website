@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WorldTV — Dunyo kanallari, bitta dasturda</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #07080d;
+      --surface: #0f1117;
+      --border: #1e2130;
+      --accent: #e8ff47;
+      --accent2: #47b4ff;
+      --text: #e8eaf2;
+      --muted: #6b7080;
+      --font-head: 'Syne', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+    }
+
+    /* NOISE OVERLAY */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.4;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 48px;
+      border-bottom: 1px solid transparent;
+      transition: border-color .3s, background .3s;
+    }
+    nav.scrolled {
+      background: rgba(7,8,13,0.85);
+      backdrop-filter: blur(16px);
+      border-color: var(--border);
+    }
+    .logo {
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: 1.4rem;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+    .logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: .9rem;
+      font-weight: 500;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      background: var(--accent);
+      color: #07080d;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: .9rem;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .nav-cta:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(232,255,71,.25); }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 120px 24px 80px;
+      position: relative;
+    }
+    .hero-glow {
+      position: absolute;
+      top: 20%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 700px;
+      height: 400px;
+      background: radial-gradient(ellipse, rgba(71,180,255,.12) 0%, rgba(232,255,71,.06) 50%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(232,255,71,.08);
+      border: 1px solid rgba(232,255,71,.2);
+      color: var(--accent);
+      padding: 6px 16px;
+      border-radius: 100px;
+      font-size: .8rem;
+      font-weight: 500;
+      margin-bottom: 32px;
+      animation: fadeUp .6s ease both;
+    }
+    .hero-badge .dot {
+      width: 7px; height: 7px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: .5; transform: scale(1.3); }
+    }
+
+    h1 {
+      font-family: var(--font-head);
+      font-size: clamp(3rem, 8vw, 7rem);
+      font-weight: 800;
+      line-height: 1.0;
+      letter-spacing: -0.04em;
+      margin-bottom: 24px;
+      animation: fadeUp .7s .1s ease both;
+    }
+    h1 em {
+      font-style: normal;
+      color: var(--accent);
+      position: relative;
+    }
+    .hero-sub {
+      max-width: 560px;
+      font-size: 1.1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      margin-bottom: 48px;
+      animation: fadeUp .7s .2s ease both;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      animation: fadeUp .7s .3s ease both;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--accent);
+      color: #07080d;
+      padding: 16px 32px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+      text-decoration: none;
+      transition: transform .15s, box-shadow .2s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(232,255,71,.3); }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      color: var(--text);
+      padding: 16px 32px;
+      border-radius: 12px;
+      font-weight: 500;
+      font-size: 1rem;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      transition: border-color .2s, background .2s;
+    }
+    .btn-secondary:hover { border-color: var(--muted); background: rgba(255,255,255,.03); }
+
+    /* STATS BAR */
+    .stats-bar {
+      display: flex;
+      justify-content: center;
+      gap: 60px;
+      margin-top: 80px;
+      padding: 32px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      animation: fadeUp .7s .4s ease both;
+    }
+    .stat { text-align: center; }
+    .stat-num {
+      font-family: var(--font-head);
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.03em;
+    }
+    .stat-num span { color: var(--accent); }
+    .stat-label { font-size: .85rem; color: var(--muted); margin-top: 4px; }
+
+    /* FEATURES */
+    section { padding: 100px 48px; }
+    .section-tag {
+      font-size: .78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-family: var(--font-head);
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 16px;
+      max-width: 600px;
+    }
+    .section-desc {
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.7;
+      max-width: 500px;
+      margin-bottom: 60px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .feature-card {
+      background: var(--surface);
+      padding: 36px 32px;
+      transition: background .2s;
+      position: relative;
+    }
+    .feature-card:hover { background: #131620; }
+    .feature-icon {
+      width: 48px; height: 48px;
+      background: rgba(232,255,71,.1);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      margin-bottom: 20px;
+    }
+    .feature-title {
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+    }
+    .feature-desc { color: var(--muted); font-size: .9rem; line-height: 1.65; }
+
+    /* PLATFORMS */
+    .platforms-section { background: var(--surface); }
+    .platforms-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      max-width: 900px;
+    }
+    .platform-card {
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px;
+      transition: border-color .2s, transform .2s;
+    }
+    .platform-card:hover { border-color: rgba(232,255,71,.3); transform: translateY(-3px); }
+    .platform-card.featured { border-color: rgba(232,255,71,.2); background: rgba(232,255,71,.03); }
+    .platform-icon { font-size: 2.4rem; margin-bottom: 16px; }
+    .platform-name {
+      font-family: var(--font-head);
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .platform-desc { color: var(--muted); font-size: .9rem; line-height: 1.6; }
+    .platform-badge {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 4px 12px;
+      background: rgba(232,255,71,.1);
+      color: var(--accent);
+      border-radius: 6px;
+      font-size: .75rem;
+      font-weight: 600;
+    }
+
+    /* DOWNLOAD */
+    .download-section { text-align: center; }
+    .download-box {
+      max-width: 640px;
+      margin: 0 auto;
+      background: linear-gradient(135deg, rgba(232,255,71,.05), rgba(71,180,255,.05));
+      border: 1px solid rgba(232,255,71,.15);
+      border-radius: 24px;
+      padding: 60px 48px;
+    }
+    .download-icon { font-size: 4rem; margin-bottom: 24px; }
+    .download-title {
+      font-family: var(--font-head);
+      font-size: 2.4rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+    .download-sub { color: var(--muted); margin-bottom: 36px; line-height: 1.65; }
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--text);
+      color: var(--bg);
+      padding: 18px 40px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      text-decoration: none;
+      transition: transform .15s, box-shadow .2s;
+    }
+    .download-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(232,240,255,.15); }
+    .download-note { color: var(--muted); font-size: .82rem; margin-top: 16px; }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .footer-logo { font-family: var(--font-head); font-weight: 800; font-size: 1.2rem; }
+    .footer-logo span { color: var(--accent); }
+    footer p { color: var(--muted); font-size: .85rem; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 768px) {
+      nav { padding: 16px 20px; }
+      .nav-links { display: none; }
+      section { padding: 60px 20px; }
+      .stats-bar { gap: 32px; }
+      .platforms-grid { grid-template-columns: 1fr; }
+      footer { padding: 32px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav id="navbar">
+  <div class="logo">World<span>TV</span></div>
+  <ul class="nav-links">
+    <li><a href="#features">Imkoniyatlar</a></li>
+    <li><a href="#platforms">Platformalar</a></li>
+    <li><a href="#download">Yuklab olish</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('download').scrollIntoView({behavior:'smooth'})">
+    Yuklab olish
+  </button>
+</nav>
+
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-badge"><span class="dot"></span> Bepul · Reklamasiz · Ochiq kodli</div>
+  <h1>Dunyo kanallari —<br><em>bitta ilovada</em></h1>
+  <p class="hero-sub">
+    Barcha mamlakatlarning ochiq TV kanallarini to'g'ridan-to'g'ri telefoningiz yoki Smart TV'da tomosha qiling. Ro'yxatdan o'tish yo'q, to'lov yo'q.
+  </p>
+  <div class="hero-actions">
+    <a href="#download" class="btn-primary">
+      ⬇ APK yuklab olish
+    </a>
+    <a href="https://github.com" class="btn-secondary" target="_blank">
+      ⭐ GitHub
+    </a>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-num"><span id="c-countries">190</span>+</div>
+      <div class="stat-label">Davlat</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num"><span id="c-channels">8000</span>+</div>
+      <div class="stat-label">TV kanal</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num"><span id="c-users">0</span></div>
+      <div class="stat-label">Faol foydalanuvchi</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">100%</div>
+      <div class="stat-label">Bepul</div>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="section-tag">Imkoniyatlar</div>
+  <h2 class="section-title">Nima uchun WorldTV?</h2>
+  <p class="section-desc">Oddiy, tez va ishonchli — ortiqcha hech narsa yo'q.</p>
+
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🌍</div>
+      <div class="feature-title">Barcha davlatlar</div>
+      <div class="feature-desc">190+ davlatning milliy va mahalliy kanallarini qamrab olgan to'liq katalog. Har kuni yangilanadi.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📡</div>
+      <div class="feature-title">Jonli efir</div>
+      <div class="feature-desc">HLS va MPEG-TS protokollari orqali kechikishsiz jonli translatsiya. Barqaror va tez.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔍</div>
+      <div class="feature-title">Aqlli qidiruv</div>
+      <div class="feature-desc">Kanal nomi, mamlakat yoki til bo'yicha bir zumda qidiring. EPG dastur jadvali ham mavjud.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">❤️</div>
+      <div class="feature-title">Sevimlilar</div>
+      <div class="feature-desc">Eng ko'p ko'radigan kanallaringizni sevimlilar ro'yxatiga qo'shing. Qurilmalar o'rtasida sinxronlanadi.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🌙</div>
+      <div class="feature-title">Tungi rejim</div>
+      <div class="feature-desc">Ko'zni qoraytirmaydigan qoʻng'ir va qora mavzular. Avtomatik almashtirish ham mavjud.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📺</div>
+      <div class="feature-title">Smart TV optimizatsiya</div>
+      <div class="feature-desc">Pult bilan boshqarishga moslashtirilgan interfeys. Android TV va Fire TV qurilmalarida mukammal ishlaydi.</div>
+    </div>
+  </div>
+</section>
+
+<section id="platforms" class="platforms-section">
+  <div class="section-tag">Platformalar</div>
+  <h2 class="section-title">Har qaysi qurilmangizda</h2>
+  <p class="section-desc">Telefon, planshet yoki televizoringizda bir xil tajriba.</p>
+
+  <div class="platforms-grid">
+    <div class="platform-card featured">
+      <div class="platform-icon">📱</div>
+      <div class="platform-name">Android Phone & Tablet</div>
+      <div class="platform-desc">Android 5.0 va undan yuqori barcha qurilmalarda ishlaydi. Material You dizayn uslubi.</div>
+      <div class="platform-badge">✓ Tayyor</div>
+    </div>
+    <div class="platform-card featured">
+      <div class="platform-icon">📺</div>
+      <div class="platform-name">Android TV / Smart TV</div>
+      <div class="platform-desc">Televizorlarda pult yordamida mukammal nazorat. Leanback interfeysi.</div>
+      <div class="platform-badge">✓ Tayyor</div>
+    </div>
+    <div class="platform-card">
+      <div class="platform-icon">🔥</div>
+      <div class="platform-name">Amazon Fire TV</div>
+      <div class="platform-desc">Fire Stick va Fire TV qurilmalarida ishlaydi.</div>
+      <div class="platform-badge">Tez kunda</div>
+    </div>
+    <div class="platform-card">
+      <div class="platform-icon">🍎</div>
+      <div class="platform-name">iOS / Apple TV</div>
+      <div class="platform-desc">iPhone, iPad va Apple TV uchun versiya ishlab chiqilmoqda.</div>
+      <div class="platform-badge">Rejalashtirilgan</div>
+    </div>
+  </div>
+</section>
+
+<section id="download" class="download-section">
+  <div class="download-box">
+    <div class="download-icon">⬇️</div>
+    <h2 class="download-title">WorldTV yuklab olish</h2>
+    <p class="download-sub">
+      Eng so'nggi versiyani yuklab oling. O'rnatish uchun qurilmangizda "Noma'lum manbalardan o'rnatish" yoqilgan bo'lishi kerak.
+    </p>
+    <a href="#" class="download-btn" id="apk-btn">
+      ⬇ APK yuklab olish &nbsp;·&nbsp; v1.0.0
+    </a>
+    <p class="download-note">Android 5.0+ · ~12 MB · Reklama yo'q · Bepul</p>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">World<span>TV</span></div>
+  <p>© 2025 WorldTV. Bepul va ochiq kodli loyiha.</p>
+  <p style="color: var(--muted); font-size:.82rem;">
+    <a href="https://github.com" style="color:var(--muted);text-decoration:none;">GitHub</a> ·
+    <a href="#" style="color:var(--muted);text-decoration:none;">Maxfiylik</a>
+  </p>
+</footer>
+
+<script>
+  // Sticky nav
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  // Animate counters
+  function animateCounter(id, target, duration = 2000) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    let start = 0;
+    const step = target / (duration / 16);
+    const timer = setInterval(() => {
+      start = Math.min(start + step, target);
+      el.textContent = Math.floor(start).toLocaleString();
+      if (start >= target) clearInterval(timer);
+    }, 16);
+  }
+
+  // Trigger counters when stats bar visible
+  const statsBar = document.querySelector('.stats-bar');
+  const observer = new IntersectionObserver((entries) => {
+    if (entries[0].isIntersecting) {
+      animateCounter('c-countries', 190);
+      animateCounter('c-channels', 8000);
+      animateCounter('c-users', 12500);
+      observer.disconnect();
+    }
+  }, { threshold: 0.3 });
+  observer.observe(statsBar);
+
+  // Scroll reveal
+  const cards = document.querySelectorAll('.feature-card, .platform-card');
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  cards.forEach(card => {
+    card.style.opacity = '0';
+    card.style.transform = 'translateY(24px)';
+    card.style.transition = 'opacity .5s ease, transform .5s ease';
+    revealObserver.observe(card);
+  });
+</script>
+</body>
+</html>
